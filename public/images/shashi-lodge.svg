@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Shashi Lodge placeholder image">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#b9d9ee" />
+      <stop offset="55%" stop-color="#d7e8f2" />
+      <stop offset="100%" stop-color="#c9d8c4" />
+    </linearGradient>
+    <linearGradient id="ground" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8aa57a" />
+      <stop offset="100%" stop-color="#5f7a57" />
+    </linearGradient>
+    <linearGradient id="building" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3eee8" />
+      <stop offset="100%" stop-color="#d8cdc0" />
+    </linearGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.12" />
+    </filter>
+  </defs>
+  <rect width="800" height="1000" fill="url(#sky)" />
+  <circle cx="620" cy="170" r="58" fill="#f4e7b0" opacity="0.9" />
+  <path d="M0 620 C120 590 220 640 360 610 C500 580 620 640 800 600 L800 1000 L0 1000 Z" fill="#9bb38d" />
+  <path d="M0 700 C140 675 260 720 400 695 C540 670 660 720 800 690 L800 1000 L0 1000 Z" fill="url(#ground)" />
+  <!-- Shashi Lodge-inspired silhouette (placeholder) -->
+  <g filter="url(#soft)">
+    <rect x="170" y="360" width="460" height="300" rx="4" fill="url(#building)" />
+    <rect x="365" y="430" width="70" height="90" rx="35" fill="#b8c9d8" stroke="#a7b8c8" stroke-width="3" />
+    <rect x="220" y="420" width="70" height="110" rx="6" fill="#c9d8e5" />
+    <rect x="510" y="420" width="70" height="110" rx="6" fill="#c9d8e5" />
+    <rect x="220" y="560" width="70" height="100" rx="6" fill="#c3d3e1" />
+    <rect x="510" y="560" width="70" height="100" rx="6" fill="#c3d3e1" />
+    <path d="M140 370 L400 210 L660 370 Z" fill="#c86a5a" />
+    <path d="M320 300 L400 250 L480 300 L480 370 L320 370 Z" fill="#d9d0c5" />
+    <path d="M365 300 L400 275 L435 300 L435 370 L365 370 Z" fill="#b86a5d" />
+    <rect x="350" y="575" width="100" height="85" rx="6" fill="#8a6a55" />
+    <circle cx="432" cy="620" r="4" fill="#e8dcc8" />
+    <rect x="150" y="640" width="500" height="30" rx="2" fill="#d7ccc0" />
+  </g>
+  <path d="M0 760 C100 745 180 770 280 755 C380 740 470 770 560 752 C650 734 730 760 800 748 L800 1000 L0 1000 Z" fill="#6f8a64" opacity="0.55" />
+  <text x="400" y="930" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#2f4a3a" text-anchor="middle" opacity="0.75">Shashi Lodge</text>
+  <text x="400" y="965" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#3f5a49" text-anchor="middle" letter-spacing="6" opacity="0.7">MYMENSINGH</text>
+</svg>

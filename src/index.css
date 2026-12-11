@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/* Tailwind v4: make `dark:` utilities respond to the `.dark` class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Theme tokens.
+  The site defaults to dark. The ThemeContext toggles `.dark` on <html>
+  and persists the choice in localStorage.
+*/
+:root {
+  /* Light mode palette */
+  --bg: #f4f8fc;
+  --bg-elevated: #ffffff;
+  --bg-muted: #eaf1f8;
+  --text: #0f172a;
+  --text-muted: #4b647d;
+  --text-soft: #647b92;
+  --accent: #0ea5d8;
+  --accent-strong: #0284b8;
+  --accent-ink: #0b3558;
+  --border: #d7e4f0;
+  --border-strong: #bfd4e6;
+  --shadow: 0 12px 40px rgba(15, 23, 42, 0.06);
+
+  /* Wavy contour line color (very faint cool sky-blue/slate on light) */
+  --wave-line: rgba(56, 118, 168, 0.11);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark mode palette */
+  --bg: #070b14;
+  --bg-elevated: #0b1120;
+  --bg-muted: #111a2b;
+  --text: #f1f5f9;
+  --text-muted: #b6c5d8;
+  --text-soft: #8ea3ba;
+  --accent: #38bdf8;
+  --accent-strong: #7dd3fc;
+  --accent-ink: #7dd3fc;
+  --border: #1e2d42;
+  --border-strong: #2a3f5c;
+  --shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+
+  /* Wavy contour line color (soft muted slate/sky on dark) */
+  --wave-line: rgba(125, 160, 195, 0.1);
+
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Font utility classes (kept explicit so the hero typography is easy to tune). */
+.font-script {
+  font-family: "Lobster", cursive;
+}
+
+.font-editorial {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+.font-ui {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Reusable surface treatment for cards/pills. */
+.surface-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* Anchor offset nicety for future sticky elements (none now, but harmless). */
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+/* Keep focus visible and accessible in both themes. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.28);
+  color: inherit;
+}
