@@ -16,12 +16,12 @@ export async function submitRegistration(payload) {
 }
 
 /**
- * Look up a registration's public status by Student ID.
- * The backend normalizes the ID, so raw input can be passed as-is.
+ * Look up a registration's public status by Student ID and mobile number.
+ * The backend normalizes both values, so raw input can be passed as-is.
  */
-export async function lookupRegistrationStatus(studentId) {
+export async function lookupRegistrationStatus({ studentId, phone }) {
   const { data } = await axios.get(`${API_BASE_URL}/registrations/status`, {
-    params: { studentId },
+    params: { studentId, phone },
   });
   return data;
 }

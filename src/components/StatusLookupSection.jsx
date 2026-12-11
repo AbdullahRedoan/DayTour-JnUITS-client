@@ -18,6 +18,26 @@ const SECONDARY_BUTTON_CLASS =
 const INPUT_BASE_CLASS =
   "w-full rounded-xl border bg-[var(--bg-elevated)] px-3.5 py-3 font-ui text-sm text-[var(--text)] placeholder:text-[var(--text-soft)] transition-colors disabled:cursor-not-allowed disabled:opacity-70";
 
+const BD_MOBILE_PATTERN = /^01[3-9]\d{8}$/;
+
+/**
+ * Normalize a Bangladeshi mobile number to 11 digits.
+ * Mirrors `normalizePhone` in `server/models/Registration.js` so client-side
+ * validation accepts the same +880 / 880 / 10-digit forms the server stores.
+ */
+function normalizePhone(value) {
+  if (typeof value !== "string") return "";
+
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("880") && digits.length === 13) {
+    digits = `0${digits.slice(3)}`;
+  } else if (digits.length === 10 && digits.startsWith("1")) {
+    digits = `0${digits}`;
+  }
+
+  return digits;
+}
+
 /** Visual treatment + helper copy for each registration status. */
 const STATUS_META = {
   Pending: {
@@ -94,7 +114,7 @@ function buildLookupError(error) {
     return {
       title: "Could not reach the server",
       message:
-        "Check your internet connection and try again. Your Student ID is still here.",
+        "Check your internet connection and try again. Your details are still here.",
     };
   }
 
@@ -108,17 +128,19 @@ function buildLookupError(error) {
 
   if (response.status === 400) {
     return {
-      title: "Check your Student ID",
-      message: message || "Please enter a valid Student ID.",
+      title: "Check your details",
+      message:
+        message ||
+        "Please provide a valid Student ID and mobile number.",
     };
   }
 
   if (response.status === 404) {
     return {
-      title: "No registration found",
+      title: "No matching registration",
       message:
         message ||
-        "No registration found for this Student ID. Double-check the ID or register first.",
+        "No matching registration found for this Student ID and mobile number. Double-check both fields or register first.",
     };
   }
 
@@ -152,40 +174,61 @@ function DetailItem({ label, value, className = "" }) {
 
 export default function StatusLookupSection() {
   const [studentId, setStudentId] = useState("");
+  const [phone, setPhone] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const hasFeedback = Boolean(result || error);
+  const hasFeedback = Boolean(
+    result || error || Object.keys(fieldErrors).length,
+  );
+
+  /** Validate both fields client-side before hitting the API. */
+  function validateFields() {
+    const errors = {};
+
+    if (!studentId.replace(/\s+/g, "")) {
+      errors.studentId = "Student ID is required.";
+    }
+    if (!BD_MOBILE_PATTERN.test(normalizePhone(phone))) {
+      errors.phone = "Enter a valid 11-digit Bangladeshi mobile number.";
+    }
+
+    return errors;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (isLoading) return;
 
-    const trimmedId = studentId.trim();
+    const errors = validateFields();
 
-    if (!trimmedId) {
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       setResult(null);
-      setError({
-        title: "Student ID required",
-        message: "Please enter your Student ID to check your status.",
-      });
+      setError(null);
       return;
     }
 
+    setFieldErrors({});
     setIsLoading(true);
     setResult(null);
     setError(null);
 
     try {
-      const data = await lookupRegistrationStatus(trimmedId);
+      const data = await lookupRegistrationStatus({
+        studentId: studentId.trim(),
+        phone,
+      });
       const registration =
         data?.registration ?? data?.data?.registration ?? null;
 
       if (!registration) {
         setError({
-          title: "No registration found",
-          message: "No registration found for this Student ID.",
+          title: "No matching registration",
+          message:
+            "No matching registration found for this Student ID and mobile number.",
         });
       } else {
         setResult(registration);
@@ -197,8 +240,26 @@ export default function StatusLookupSection() {
     }
   }
 
+  /** Update a field and clear its inline error as the user edits. */
+  function handleFieldChange(field) {
+    return (event) => {
+      const { value } = event.target;
+      if (field === "studentId") setStudentId(value);
+      else setPhone(value);
+
+      setFieldErrors((current) => {
+        if (!current[field]) return current;
+        const next = { ...current };
+        delete next[field];
+        return next;
+      });
+    };
+  }
+
   function handleClear() {
     setStudentId("");
+    setPhone("");
+    setFieldErrors({});
     setResult(null);
     setError(null);
   }
@@ -226,8 +287,8 @@ export default function StatusLookupSection() {
               Check Booking Status
             </h2>
             <p className="mt-2 max-w-2xl font-ui text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15px]">
-              Enter your Student ID to check your registration and payment
-              status.
+              Enter your Student ID and mobile number to check your
+              registration and payment status.
             </p>
           </div>
         </header>
@@ -238,66 +299,128 @@ export default function StatusLookupSection() {
           className="mt-7"
           aria-busy={isLoading}
         >
-          <label
-            htmlFor="status-student-id"
-            className="font-ui text-[13px] font-semibold text-[var(--text)]"
-          >
-            Student ID
-          </label>
-          <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
-            <input
-              id="status-student-id"
-              name="studentId"
-              type="text"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="e.g. 202112345"
-              value={studentId}
-              onChange={(event) => setStudentId(event.target.value)}
-              disabled={isLoading}
-              aria-invalid={Boolean(error)}
-              aria-describedby="status-student-id-hint"
-              className={`${INPUT_BASE_CLASS} sm:flex-1 ${
-                error
-                  ? "border-rose-400/80 dark:border-rose-500/60"
-                  : "border-[var(--border-strong)] focus:border-[var(--accent)]"
-              }`}
-            />
-            <div className="flex gap-2.5">
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={`${PRIMARY_BUTTON_CLASS} flex-1 whitespace-nowrap sm:flex-none`}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="status-student-id"
+                className="font-ui text-[13px] font-semibold text-[var(--text)]"
               >
-                {isLoading ? (
-                  <Loader2
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Search size={16} aria-hidden="true" />
-                )}
-                {isLoading ? "Checking…" : "Check Status"}
-              </button>
-              {hasFeedback && (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  disabled={isLoading}
-                  className={SECONDARY_BUTTON_CLASS}
+                Student ID
+              </label>
+              <input
+                id="status-student-id"
+                name="studentId"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="e.g. 202112345"
+                value={studentId}
+                onChange={handleFieldChange("studentId")}
+                disabled={isLoading}
+                aria-invalid={Boolean(fieldErrors.studentId)}
+                aria-describedby={
+                  fieldErrors.studentId
+                    ? "status-student-id-error"
+                    : "status-student-id-hint"
+                }
+                className={`mt-2 ${INPUT_BASE_CLASS} ${
+                  fieldErrors.studentId
+                    ? "border-rose-400/80 dark:border-rose-500/60"
+                    : "border-[var(--border-strong)] focus:border-[var(--accent)]"
+                }`}
+              />
+              {fieldErrors.studentId ? (
+                <p
+                  id="status-student-id-error"
+                  className="mt-1.5 font-ui text-[11px] font-medium leading-relaxed text-rose-600 dark:text-rose-300"
                 >
-                  Clear
-                </button>
+                  {fieldErrors.studentId}
+                </p>
+              ) : (
+                <p
+                  id="status-student-id-hint"
+                  className="mt-1.5 font-ui text-[11px] leading-relaxed text-[var(--text-soft)]"
+                >
+                  Spaces and letter case are ignored.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="status-phone"
+                className="font-ui text-[13px] font-semibold text-[var(--text)]"
+              >
+                Mobile Number
+              </label>
+              <input
+                id="status-phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="e.g. 01XXXXXXXXX"
+                value={phone}
+                onChange={handleFieldChange("phone")}
+                disabled={isLoading}
+                aria-invalid={Boolean(fieldErrors.phone)}
+                aria-describedby={
+                  fieldErrors.phone
+                    ? "status-phone-error"
+                    : "status-phone-hint"
+                }
+                className={`mt-2 ${INPUT_BASE_CLASS} ${
+                  fieldErrors.phone
+                    ? "border-rose-400/80 dark:border-rose-500/60"
+                    : "border-[var(--border-strong)] focus:border-[var(--accent)]"
+                }`}
+              />
+              {fieldErrors.phone ? (
+                <p
+                  id="status-phone-error"
+                  className="mt-1.5 font-ui text-[11px] font-medium leading-relaxed text-rose-600 dark:text-rose-300"
+                >
+                  {fieldErrors.phone}
+                </p>
+              ) : (
+                <p
+                  id="status-phone-hint"
+                  className="mt-1.5 font-ui text-[11px] leading-relaxed text-[var(--text-soft)]"
+                >
+                  Use the number you registered with.
+                </p>
               )}
             </div>
           </div>
-          <p
-            id="status-student-id-hint"
-            className="mt-2 font-ui text-[11px] leading-relaxed text-[var(--text-soft)]"
-          >
-            Spaces and letter case are ignored.
-          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className={`${PRIMARY_BUTTON_CLASS} flex-1 whitespace-nowrap sm:flex-none`}
+            >
+              {isLoading ? (
+                <Loader2
+                  size={16}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Search size={16} aria-hidden="true" />
+              )}
+              {isLoading ? "Checking…" : "Check Status"}
+            </button>
+            {hasFeedback && (
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isLoading}
+                className={SECONDARY_BUTTON_CLASS}
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </form>
 
         {result && (
