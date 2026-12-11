@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Bangladesh Agricultural University placeholder image">
+  <defs>
+    <linearGradient id="sky3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bcd9ec" />
+      <stop offset="55%" stop-color="#dceaf1" />
+      <stop offset="100%" stop-color="#ccdbc7" />
+    </linearGradient>
+    <linearGradient id="field3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8cad79" />
+      <stop offset="100%" stop-color="#628058" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#sky3)" />
+  <circle cx="960" cy="130" r="52" fill="#f5e8b3" opacity="0.9" />
+  <path d="M0 420 C160 395 300 440 470 415 C640 390 800 440 980 410 C1100 392 1150 410 1200 400 L1200 750 L0 750 Z" fill="#a4be93" />
+  <path d="M0 520 C180 495 320 540 500 515 C680 490 840 540 1020 510 C1120 494 1160 505 1200 500 L1200 750 L0 750 Z" fill="url(#field3)" />
+  <!-- University building silhouette (placeholder) -->
+  <g>
+    <rect x="300" y="280" width="600" height="210" rx="6" fill="#efe9e0" />
+    <path d="M270 290 L600 150 L930 290 Z" fill="#a06a5f" />
+    <rect x="560" y="205" width="80" height="90" rx="6" fill="#ddd4c8" />
+    <path d="M545 210 L600 170 L655 210 Z" fill="#8e5e55" />
+    <g fill="#bfd0dc">
+      <rect x="350" y="330" width="55" height="70" rx="4" />
+      <rect x="430" y="330" width="55" height="70" rx="4" />
+      <rect x="510" y="330" width="55" height="70" rx="4" />
+      <rect x="635" y="330" width="55" height="70" rx="4" />
+      <rect x="715" y="330" width="55" height="70" rx="4" />
+      <rect x="795" y="330" width="55" height="70" rx="4" />
+    </g>
+    <rect x="565" y="400" width="70" height="90" rx="8" fill="#8b6a56" />
+    <circle cx="622" cy="448" r="4" fill="#eadfcb" />
+    <rect x="275" y="480" width="650" height="26" rx="3" fill="#d8cdc1" />
+    <!-- Side wings -->
+    <rect x="160" y="360" width="160" height="130" rx="5" fill="#e8e1d8" />
+    <rect x="880" y="360" width="160" height="130" rx="5" fill="#e8e1d8" />
+    <path d="M145 365 L240 300 L335 365 Z" fill="#a86f64" />
+    <path d="M865 365 L960 300 L1055 365 Z" fill="#a86f64" />
+  </g>
+  <!-- Trees framing the campus -->
+  <g>
+    <ellipse cx="120" cy="470" rx="70" ry="95" fill="#62845a" />
+    <rect x="110" y="540" width="20" height="85" rx="5" fill="#7a604d" />
+    <ellipse cx="1085" cy="465" rx="75" ry="100" fill="#5f8157" />
+    <rect x="1075" y="540" width="20" height="90" rx="5" fill="#7a604d" />
+    <ellipse cx="240" cy="505" rx="45" ry="60" fill="#73946a" />
+    <rect x="233" y="550" width="14" height="55" rx="4" fill="#7a604d" />
+    <ellipse cx="980" cy="505" rx="45" ry="60" fill="#6f8f66" />
+    <rect x="973" y="550" width="14" height="55" rx="4" fill="#7a604d" />
+  </g>
+  <path d="M0 610 C140 595 260 620 420 605 C580 590 760 625 940 605 C1060 592 1140 610 1200 600 L1200 750 L0 750 Z" fill="#6f8a64" opacity="0.5" />
+  <text x="600" y="690" font-family="Georgia, 'Times New Roman', serif" font-size="38" fill="#2f4a3a" text-anchor="middle" opacity="0.75">Bangladesh Agricultural University</text>
+  <text x="600" y="725" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#3f5a49" text-anchor="middle" letter-spacing="6" opacity="0.7">MYMENSINGH</text>
+</svg>
