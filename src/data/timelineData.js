@@ -48,24 +48,30 @@ export const TOUR_TIMELINE = [
   },
   {
     time: "02:00–02:30 PM",
+    title: "Visit Shilpacharya Zainul Abedin Park & Art Museum",
+    avatar: "/images/timeline/park.jpg",
+    fallbackIcon: "Camera",
+  },
+  {
+    time: "02:30–03:00 PM",
     title: "Travel to BAU",
     avatar: "/images/timeline/travel-bau.jpg",
     fallbackIcon: "Navigation",
   },
   {
-    time: "02:30–04:00 PM",
+    time: "03:00–04:30 PM",
     title: "Explore BAU campus and group photography",
     avatar: "/images/timeline/bau.jpg",
     fallbackIcon: "Users",
   },
   {
-    time: "04:00 PM",
+    time: "04:30 PM",
     title: "Departure for Dhaka",
     avatar: "/images/timeline/return.jpg",
     fallbackIcon: "Bus",
   },
   {
-    time: "07:30–08:30 PM",
+    time: "08:00–09:00 PM",
     title: "Expected arrival at Jagannath University",
     avatar: "/images/timeline/arrival.jpg",
     fallbackIcon: "Flag",

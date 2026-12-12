@@ -29,13 +29,23 @@ const DESTINATIONS = [
     aspect: "aspect-[4/5]",
   },
   {
+    name: "Zainul Abedin Park",
+    location: "Mymensingh",
+    src: "./images/shilpacharya-park.jpg",
+    fallback: "/images/shilpacharya-park.svg",
+    alt: "Shilpacharya Zainul Abedin Park in Mymensingh",
+    frameClass:
+      "rounded-[2rem_1rem_2rem_1rem] lg:-rotate-1 lg:translate-x-2 lg:translate-y-1",
+    aspect: "aspect-[4/5]",
+  },
+  {
     name: "Bangladesh Agricultural University",
     location: "Mymensingh",
     src: "/images/bau.jpg",
     fallback: "/images/bau.svg",
     alt: "Bangladesh Agricultural University campus in Mymensingh",
     frameClass:
-      "rounded-[1.75rem_1rem_1.75rem_1rem] lg:-rotate-1 lg:translate-x-3 lg:-translate-y-1",
+      "rounded-[1.75rem_1rem_1.75rem_1rem] lg:rotate-1 lg:-translate-x-2 lg:-translate-y-1",
     aspect: "aspect-[4/5]",
   },
 ];
@@ -218,7 +228,7 @@ export default function HeroSection() {
           </p>
         </div>
 
-        {/* Right: staggered 3-frame Mymensingh collage */}
+        {/* Right: staggered four-frame Mymensingh collage */}
         <div className="lg:col-span-1">
           <div className="mx-auto grid max-w-md grid-cols-2 gap-4 sm:max-w-lg sm:gap-5 lg:max-w-none lg:grid-cols-2 lg:gap-4">
             {/* Frame 1: Shashi Lodge */}
@@ -231,16 +241,14 @@ export default function HeroSection() {
               <DestinationCard spot={DESTINATIONS[1]} />
             </div>
 
-            {/* Frame 3: BAU (wider, anchored below) */}
-            <div className="col-span-2 px-6 sm:px-10 lg:px-5">
-              <DestinationCard
-                spot={{
-                  ...DESTINATIONS[2],
-                  aspect: "aspect-[16/10]",
-                  frameClass:
-                    "rounded-[1rem_2.25rem_1rem_2.25rem] lg:rotate-1 lg:-translate-y-1",
-                }}
-              />
+            {/* Frame 3: Zainul Abedin Park */}
+            <div className="col-span-1">
+              <DestinationCard spot={DESTINATIONS[2]} />
+            </div>
+
+            {/* Frame 4: BAU (final destination anchor) */}
+            <div className="col-span-1">
+              <DestinationCard spot={DESTINATIONS[3]} />
             </div>
           </div>
 
