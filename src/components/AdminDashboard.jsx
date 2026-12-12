@@ -21,11 +21,13 @@ import {
 } from "lucide-react";
 import {
   ADMIN_UNAUTHORIZED_EVENT,
+  clearAdminOpen,
   clearAdminToken,
   deleteAdminRegistration,
   fetchAdminRegistrations,
   getAdminToken,
   loginAdmin,
+  setAdminOpen,
   setAdminToken,
   updateAdminRegistrationStatus,
   verifyAdminToken,
@@ -35,6 +37,11 @@ const EMPTY_SUMMARY = { total: 0, pending: 0, confirmed: 0, rejected: 0 };
 const STATUS_OPTIONS = ["Pending", "Confirmed", "Rejected"];
 const STATUS_FILTERS = ["All", ...STATUS_OPTIONS];
 const PAYMENT_FILTERS = ["All", "bKash", "Nagad"];
+const TSHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const BREAKDOWN_SCOPES = [
+  { key: "all", label: "All registrations" },
+  { key: "confirmed", label: "Confirmed only" },
+];
 
 const SURFACE_INPUT_CLASS =
   "w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 font-ui text-sm text-[var(--text)] placeholder:text-[var(--text-soft)] transition-colors focus:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-70";
@@ -186,6 +193,39 @@ function adjustSummary(summary, fromStatus, toStatus) {
   };
 }
 
+/**
+ * Count T-shirt production quantities by size and sleeve.
+ * Rows are filtered by scope ("all" or "confirmed"), never by table filters.
+ */
+function buildTShirtBreakdown(registrations, scope) {
+  const rows = registrations.filter(
+    (registration) =>
+      scope === "all" || registration.status === "Confirmed",
+  );
+
+  const sizes = TSHIRT_SIZES.map((size) => ({
+    size,
+    half: 0,
+    full: 0,
+    total: 0,
+  }));
+  const bySize = new Map(sizes.map((entry) => [entry.size, entry]));
+
+  for (const registration of rows) {
+    const entry = bySize.get(registration.tShirtSize);
+    if (!entry) continue;
+
+    if (registration.tShirtSleeve === "Full Sleeve") entry.full += 1;
+    else entry.half += 1;
+    entry.total += 1;
+  }
+
+  const half = sizes.reduce((sum, entry) => sum + entry.half, 0);
+  const full = sizes.reduce((sum, entry) => sum + entry.full, 0);
+
+  return { sizes, half, full, total: half + full };
+}
+
 function csvCell(value) {
   const text = value == null ? "" : String(value);
   return `"${text.replace(/"/g, '""')}"`;
@@ -200,6 +240,7 @@ function downloadCsv(registrations) {
     "Department",
     "Designation",
     "T-shirt Size",
+    "T-shirt Sleeve",
     "Payment Method",
     "Transaction ID",
     "Sender Phone",
@@ -218,6 +259,7 @@ function downloadCsv(registrations) {
     item.department,
     item.designation,
     item.tShirtSize,
+    item.tShirtSleeve ?? "Half Sleeve",
     item.paymentMethod,
     item.transactionId,
     item.senderPhone,
@@ -431,6 +473,10 @@ function LoginView({ onClose, notice = "" }) {
 
 function DashboardView({ admin, onSignOut, onClose }) {
   const [registrations, setRegistrations] = useState([]);
+  // Unfiltered rows power the T-shirt production breakdown independently of
+  // the table's search/status/payment filters.
+  const [allRegistrations, setAllRegistrations] = useState([]);
+  const [breakdownScope, setBreakdownScope] = useState("all");
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -454,21 +500,38 @@ function DashboardView({ admin, onSignOut, onClose }) {
       setListError(null);
 
       try {
-        const data = await fetchAdminRegistrations({
-          status: statusFilter === "All" ? "" : statusFilter,
-          paymentMethod: paymentFilter === "All" ? "" : paymentFilter,
-          search: search.trim(),
-          signal: controller.signal,
-        });
+        const hasActiveFilters =
+          statusFilter !== "All" ||
+          paymentFilter !== "All" ||
+          search.trim() !== "";
 
+        const [data, allData] = await Promise.all([
+          fetchAdminRegistrations({
+            status: statusFilter === "All" ? "" : statusFilter,
+            paymentMethod: paymentFilter === "All" ? "" : paymentFilter,
+            search: search.trim(),
+            signal: controller.signal,
+          }),
+          hasActiveFilters
+            ? fetchAdminRegistrations({ signal: controller.signal })
+            : Promise.resolve(null),
+        ]);
+
+        const resolvedAll = allData ?? data;
         setRegistrations(
           Array.isArray(data?.registrations) ? data.registrations : [],
+        );
+        setAllRegistrations(
+          Array.isArray(resolvedAll?.registrations)
+            ? resolvedAll.registrations
+            : [],
         );
         setSummary(normalizeSummary(data?.summary));
       } catch (error) {
         if (axios.isCancel(error) || error?.code === "ERR_CANCELED") return;
         if (error?.response?.status === 401) {
           setRegistrations([]);
+          setAllRegistrations([]);
           setSummary(EMPTY_SUMMARY);
           return;
         }
@@ -518,6 +581,9 @@ function DashboardView({ admin, onSignOut, onClose }) {
               item.status === statusFilter,
           ),
       );
+      setAllRegistrations((current) =>
+        current.map((item) => (item.id === id ? updated : item)),
+      );
       setSummary((current) =>
         adjustSummary(current, previousStatus, updated.status ?? nextStatus),
       );
@@ -544,6 +610,9 @@ function DashboardView({ admin, onSignOut, onClose }) {
     try {
       await deleteAdminRegistration(id);
       setRegistrations((current) => current.filter((item) => item.id !== id));
+      setAllRegistrations((current) =>
+        current.filter((item) => item.id !== id),
+      );
       setSummary((current) => ({
         ...current,
         total: Math.max(0, current.total - 1),
@@ -599,6 +668,8 @@ function DashboardView({ admin, onSignOut, onClose }) {
   const activeFiltersLabel = showingFiltered
     ? "Filtered registrations"
     : "All registrations";
+
+  const breakdown = buildTShirtBreakdown(allRegistrations, breakdownScope);
 
   const rowActions = (registration) => {
     const isSaving = savingIds.has(registration.id);
@@ -746,6 +817,126 @@ function DashboardView({ admin, onSignOut, onClose }) {
             </p>
           </div>
         ))}
+      </section>
+
+      <section
+        aria-label="T-shirt production breakdown"
+        className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h3 className="font-editorial text-lg font-semibold text-[var(--text)]">
+              T-Shirt Breakdown
+            </h3>
+            <p className="mt-1 font-ui text-xs leading-relaxed text-[var(--text-muted)]">
+              Production quantities by size and sleeve, independent of the
+              table filters.
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="T-shirt breakdown scope"
+            className="inline-flex flex-wrap gap-1 self-start rounded-full border border-[var(--border)] bg-[var(--bg-muted)] p-1"
+          >
+            {BREAKDOWN_SCOPES.map((scope) => {
+              const active = breakdownScope === scope.key;
+              return (
+                <button
+                  key={scope.key}
+                  type="button"
+                  onClick={() => setBreakdownScope(scope.key)}
+                  aria-pressed={active}
+                  className={`rounded-full px-3 py-1.5 font-ui text-[11px] font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--accent)] text-[#06263a] dark:text-[#041a28]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  {scope.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border)]">
+          <table className="w-full table-fixed border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--border)] bg-[var(--bg-muted)]">
+                <th
+                  scope="col"
+                  className="w-[30%] px-2.5 py-2.5 font-ui text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-soft)] sm:px-3"
+                >
+                  Size
+                </th>
+                <th
+                  scope="col"
+                  className="px-1.5 py-2.5 text-center font-ui text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-soft)] sm:px-3 sm:tracking-[0.12em]"
+                >
+                  <span className="sm:hidden">Half</span>
+                  <span className="hidden sm:inline">Half Sleeve</span>
+                </th>
+                <th
+                  scope="col"
+                  className="px-1.5 py-2.5 text-center font-ui text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-soft)] sm:px-3 sm:tracking-[0.12em]"
+                >
+                  <span className="sm:hidden">Full</span>
+                  <span className="hidden sm:inline">Full Sleeve</span>
+                </th>
+                <th
+                  scope="col"
+                  className="px-1.5 py-2.5 text-center font-ui text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-soft)] sm:px-3 sm:tracking-[0.12em]"
+                >
+                  Total
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {breakdown.sizes.map((entry) => (
+                <tr
+                  key={entry.size}
+                  className="border-b border-[var(--border)] last:border-b-0"
+                >
+                  <th
+                    scope="row"
+                    className="px-2.5 py-2 font-ui text-xs font-semibold text-[var(--text)] sm:px-3"
+                  >
+                    {entry.size}
+                  </th>
+                  <td className="px-1.5 py-2 text-center font-ui text-xs tabular-nums text-[var(--text-muted)] sm:px-3">
+                    {entry.half}
+                  </td>
+                  <td className="px-1.5 py-2 text-center font-ui text-xs tabular-nums text-[var(--text-muted)] sm:px-3">
+                    {entry.full}
+                  </td>
+                  <td className="px-1.5 py-2 text-center font-ui text-xs font-semibold tabular-nums text-[var(--text)] sm:px-3">
+                    {entry.total}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-[var(--border)] bg-[var(--bg-muted)]">
+                <th
+                  scope="row"
+                  className="px-2.5 py-2.5 font-ui text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-soft)] sm:px-3"
+                >
+                  Grand total
+                </th>
+                <td className="px-1.5 py-2.5 text-center font-ui text-xs font-semibold tabular-nums text-[var(--text)] sm:px-3">
+                  {breakdown.half}
+                </td>
+                <td className="px-1.5 py-2.5 text-center font-ui text-xs font-semibold tabular-nums text-[var(--text)] sm:px-3">
+                  {breakdown.full}
+                </td>
+                <td className="px-1.5 py-2.5 text-center font-ui text-xs font-semibold tabular-nums text-[var(--text)] sm:px-3">
+                  {breakdown.total}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </section>
 
       <div className="mt-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -904,8 +1095,13 @@ function DashboardView({ admin, onSignOut, onClose }) {
                     {registration.designation}
                   </p>
                 </td>
-                <td className="px-3.5 py-3.5 align-top font-ui text-sm font-medium text-[var(--text)]">
-                  {registration.tShirtSize}
+                <td className="px-3.5 py-3.5 align-top">
+                  <p className="font-ui text-sm font-medium text-[var(--text)]">
+                    {registration.tShirtSize}
+                  </p>
+                  <p className="mt-0.5 font-ui text-[11px] text-[var(--text-soft)]">
+                    {registration.tShirtSleeve ?? "Half Sleeve"}
+                  </p>
                 </td>
                 <td className="px-3.5 py-3.5 align-top">
                   <p className="inline-flex items-center gap-1.5 font-ui text-sm text-[var(--text)]">
@@ -1024,7 +1220,8 @@ function DashboardView({ admin, onSignOut, onClose }) {
                   T-shirt
                 </dt>
                 <dd className="mt-0.5 font-ui text-xs text-[var(--text)]">
-                  {registration.tShirtSize}
+                  {registration.tShirtSize} ·{" "}
+                  {registration.tShirtSleeve ?? "Half Sleeve"}
                 </dd>
               </div>
               <div className="col-span-2 min-w-0">
@@ -1194,6 +1391,7 @@ export default function AdminDashboard({ onClose }) {
         const data = await verifyAdminToken();
         if (!active) return;
         setAdmin(data?.admin ?? null);
+        setAdminOpen();
         setAuthState("authenticated");
       } catch {
         if (!active) return;
@@ -1219,6 +1417,7 @@ export default function AdminDashboard({ onClose }) {
     function handleLogin(event) {
       setAdmin(event.detail?.admin ?? null);
       setSessionNotice("");
+      setAdminOpen();
       setAuthState("authenticated");
     }
 
@@ -1250,6 +1449,7 @@ export default function AdminDashboard({ onClose }) {
 
   function handleSignOut() {
     clearAdminToken();
+    clearAdminOpen();
     setAdmin(null);
     setSessionNotice("");
     setAuthState("unauthenticated");

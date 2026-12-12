@@ -4,7 +4,6 @@ import {
   Camera,
   Coffee,
   Flag,
-  Info,
   Landmark,
   MapPin,
   Navigation,
@@ -112,23 +111,12 @@ export default function TimelineSection() {
           })}
         </ol>
 
-        {/* Destination badge + proposed-schedule note */}
+        {/* Destination badge */}
         <div className="mt-8 border-t border-[var(--border)] pt-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-sky-50 px-3.5 py-1.5 font-ui text-xs font-semibold text-sky-800 dark:border-sky-900/80 dark:bg-sky-950/50 dark:text-sky-300">
             <Flag size={14} aria-hidden="true" />
             {TIMELINE_META.finalDestination}
           </span>
-
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg-muted)] px-4 py-3">
-            <Info
-              size={15}
-              className="mt-0.5 shrink-0 text-[var(--accent)]"
-              aria-hidden="true"
-            />
-            <p className="font-ui text-xs leading-relaxed text-[var(--text-soft)] sm:text-[13px]">
-              {TIMELINE_META.note}
-            </p>
-          </div>
         </div>
       </div>
     </section>

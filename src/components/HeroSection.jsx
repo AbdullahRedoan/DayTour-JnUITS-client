@@ -122,9 +122,17 @@ export default function HeroSection() {
       <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-3 lg:gap-8">
         {/* Left: hero copy & actions */}
         <div className="lg:col-span-2">
-          <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--accent-strong)] sm:text-xs">
-            Jagannath University IT Society
-          </p>
+          <div className="inline-flex items-center gap-2.5">
+            <img
+              src="/images/JnUITS.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-6 w-6 shrink-0 object-contain sm:h-7 sm:w-7"
+            />
+            <p className="font-ui text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--accent-strong)] sm:text-xs">
+              Jagannath University IT Society
+            </p>
+          </div>
 
           {/* Three-line stacked title */}
           <div className="mt-5 space-y-1 sm:space-y-2">

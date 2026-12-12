@@ -76,5 +76,4 @@ export const TIMELINE_META = {
   heading: "Tour Timeline",
   subheading: "Revised schedule for 18 December 2026",
   finalDestination: "Final destination: BAU",
-  note: "This is a proposed timeline. Confirm Friday visitor entry/rules where needed.",
 };

@@ -27,11 +27,55 @@ const BD_MOBILE_PATTERN = /^01[3-9]\d{8}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const TSHIRT_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const TSHIRT_SLEEVES = ["Half Sleeve", "Full Sleeve"];
 const DESIGNATIONS = [
-  "Executive Member",
-  "General Member",
-  "Associate Member",
-  "Other",
+  "Executive",
+  "Sub Executive",
+  "Coordinator",
+  "Junior Coordinator",
+  "Member",
+];
+const DEPARTMENTS = [
+  "Department of Bangla",
+  "Department of English",
+  "Department of History",
+  "Department of Islamic History & Culture",
+  "Department of Islamic Studies",
+  "Department of Philosophy",
+  "Department of Music",
+  "Department of Theatre",
+  "Department of Accounting & Information Systems",
+  "Department of Management Studies",
+  "Department of Finance",
+  "Department of Marketing",
+  "Department of Chemistry",
+  "Department of Mathematics",
+  "Department of Physics",
+  "Department of Statistics",
+  "Department of Computer Science & Engineering",
+  "Department of Economics",
+  "Department of Political Science",
+  "Department of Sociology",
+  "Department of Social Work",
+  "Department of Anthropology",
+  "Department of Mass Communication and Journalism",
+  "Department of Public Administration",
+  "Department of Film and Television",
+  "Department of Law",
+  "Department of Law and Land Administration",
+  "Department of Botany",
+  "Department of Geography & Environment",
+  "Department of Psychology",
+  "Department of Zoology",
+  "Department of Microbiology",
+  "Department of Pharmacy",
+  "Department of Biochemistry & Molecular Biology",
+  "Department of Genetic Engineering and Biotechnology",
+  "Department of Drawing and Painting",
+  "Department of Printmaking",
+  "Department of 3D Art and Design",
+  "Institute of Modern Language",
+  "Institute of Education and Research",
 ];
 const PAYMENT_METHODS = [
   { name: "bKash", dotClassName: "bg-[#E2136E]" },
@@ -45,13 +89,13 @@ const STEP_LABELS = [
 const EMPTY_FORM = {
   fullName: "",
   designation: "",
-  customDesignation: "",
   batch: "",
   department: "",
   studentId: "",
   phone: "",
   email: "",
   tShirtSize: "",
+  tShirtSleeve: "",
   paymentMethod: "",
   transactionId: "",
   senderPhone: "",
@@ -109,12 +153,9 @@ function validateStepOne(form) {
   if (!form.designation) {
     errors.designation = "Select your designation in JnUITS.";
   }
-  if (form.designation === "Other" && !form.customDesignation.trim()) {
-    errors.customDesignation = "Enter your designation.";
-  }
 
   if (!form.batch.trim()) errors.batch = "Batch is required.";
-  if (!form.department.trim()) errors.department = "Department is required.";
+  if (!form.department) errors.department = "Select your department.";
 
   if (!normalizeStudentId(form.studentId)) {
     errors.studentId = "Student ID is required.";
@@ -127,6 +168,9 @@ function validateStepOne(form) {
   }
   if (!form.tShirtSize) {
     errors.tShirtSize = "Select a T-shirt size.";
+  }
+  if (!form.tShirtSleeve) {
+    errors.tShirtSleeve = "Select a T-shirt sleeve option.";
   }
   if (!form.paymentMethod) {
     errors.paymentMethod = "Choose a payment method.";
@@ -417,9 +461,6 @@ export default function RegistrationSection() {
       if (!(name in previous)) return previous;
       const next = { ...previous };
       delete next[name];
-      if (name === "designation" && value !== "Other") {
-        delete next.customDesignation;
-      }
       return next;
     });
 
@@ -463,9 +504,7 @@ export default function RegistrationSection() {
     setForm((previous) => ({
       ...previous,
       fullName: previous.fullName.trim(),
-      customDesignation: previous.customDesignation.trim(),
       batch: previous.batch.trim(),
-      department: previous.department.trim(),
       studentId: normalizeStudentId(previous.studentId),
       phone: normalizePhone(previous.phone),
       email: previous.email.trim(),
@@ -688,16 +727,14 @@ export default function RegistrationSection() {
 
       const payload = {
         fullName: form.fullName.trim(),
-        designation:
-          form.designation === "Other"
-            ? form.customDesignation.trim()
-            : form.designation,
+        designation: form.designation,
         batch: form.batch.trim(),
-        department: form.department.trim(),
+        department: form.department,
         studentId: normalizeStudentId(form.studentId),
         phone: normalizePhone(form.phone),
         email: form.email.trim(),
         tShirtSize: form.tShirtSize,
+        tShirtSleeve: form.tShirtSleeve,
         paymentMethod: form.paymentMethod,
         transactionId: form.transactionId.trim(),
         senderPhone: normalizePhone(form.senderPhone),
@@ -832,7 +869,10 @@ export default function RegistrationSection() {
               <SummaryItem label="Department" value={submission.department} />
               <SummaryItem label="Phone" value={submission.phone} />
               <SummaryItem label="Email" value={submission.email} />
-              <SummaryItem label="T-shirt size" value={submission.tShirtSize} />
+              <SummaryItem
+                label="T-shirt size & sleeve"
+                value={`${submission.tShirtSize} · ${submission.tShirtSleeve}`}
+              />
               <SummaryItem
                 label="Payment method"
                 value={submission.paymentMethod}
@@ -938,30 +978,39 @@ export default function RegistrationSection() {
                     error={errors.batch}
                   />
 
-                  {form.designation === "Other" && (
-                    <TextField
-                      id="customDesignation"
-                      label="Custom Designation"
-                      required
-                      className="sm:col-span-2"
-                      placeholder="e.g. Organizing Team"
-                      autoComplete="off"
-                      value={form.customDesignation}
-                      onChange={handleChange}
-                      error={errors.customDesignation}
-                    />
-                  )}
-
-                  <TextField
+                  <Field
                     id="department"
                     label="Department"
                     required
-                    placeholder="e.g. Computer Science & Engineering"
-                    autoComplete="organization"
-                    value={form.department}
-                    onChange={handleChange}
                     error={errors.department}
-                  />
+                  >
+                    <div className="relative">
+                      <select
+                        id="department"
+                        name="department"
+                        required
+                        value={form.department}
+                        onChange={handleChange}
+                        aria-invalid={errors.department ? "true" : undefined}
+                        aria-describedby={
+                          errors.department ? "department-error" : undefined
+                        }
+                        className={`${controlClass(Boolean(errors.department))} appearance-none pr-10`}
+                      >
+                        <option value="">Select department or institute</option>
+                        {DEPARTMENTS.map((department) => (
+                          <option key={department} value={department}>
+                            {department}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        size={16}
+                        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-soft)]"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </Field>
 
                   <TextField
                     id="studentId"
@@ -1076,6 +1125,65 @@ export default function RegistrationSection() {
                         {errors.tShirtSize}
                       </p>
                     )}
+
+                    <div className="mt-4">
+                      <p
+                        id="tShirtSleeve-label"
+                        className="mb-1.5 font-ui text-[13px] font-semibold text-[var(--text)]"
+                      >
+                        T-Shirt Sleeve
+                        <span
+                          className="ml-1 text-sky-600 dark:text-sky-400"
+                          aria-hidden="true"
+                        >
+                          *
+                        </span>
+                      </p>
+                      <div
+                        role="radiogroup"
+                        aria-labelledby="tShirtSleeve-label"
+                        aria-describedby={
+                          errors.tShirtSleeve
+                            ? "tShirtSleeve-error"
+                            : undefined
+                        }
+                        className="grid grid-cols-2 gap-2"
+                      >
+                        {TSHIRT_SLEEVES.map((sleeve) => {
+                          const isSelected = form.tShirtSleeve === sleeve;
+                          return (
+                            <label
+                              key={sleeve}
+                              className={[
+                                "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-3 font-ui text-xs font-semibold transition-colors",
+                                "focus-within:ring-2 focus-within:ring-sky-400/40",
+                                isSelected
+                                  ? "border-sky-400/80 bg-sky-50 text-sky-800 dark:border-sky-400/60 dark:bg-sky-950/60 dark:text-sky-300"
+                                  : "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:border-[var(--accent)]",
+                              ].join(" ")}
+                            >
+                              <input
+                                type="radio"
+                                name="tShirtSleeve"
+                                value={sleeve}
+                                checked={isSelected}
+                                onChange={handleChange}
+                                className="sr-only"
+                              />
+                              {sleeve}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {errors.tShirtSleeve && (
+                        <p
+                          id="tShirtSleeve-error"
+                          className="mt-2 font-ui text-xs leading-relaxed text-rose-600 dark:text-rose-400"
+                        >
+                          {errors.tShirtSleeve}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="sm:col-span-2">

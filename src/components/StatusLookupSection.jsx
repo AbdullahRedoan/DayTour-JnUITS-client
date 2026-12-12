@@ -460,7 +460,10 @@ export default function StatusLookupSection() {
               <DetailItem label="Student ID" value={result.studentId} />
               <DetailItem label="Batch" value={result.batch} />
               <DetailItem label="Department" value={result.department} />
-              <DetailItem label="T-shirt size" value={result.tShirtSize} />
+              <DetailItem
+                label="T-shirt size & sleeve"
+                value={`${result.tShirtSize} · ${result.tShirtSleeve ?? "Half Sleeve"}`}
+              />
               <DetailItem
                 label="Payment method"
                 value={

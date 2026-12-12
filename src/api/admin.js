@@ -2,6 +2,7 @@ import axios from "axios";
 import { API_BASE_URL } from "./registrations";
 
 const ADMIN_TOKEN_KEY = "jnuits-admin-token";
+const ADMIN_OPEN_KEY = "jnuits-admin-open";
 
 /** Fired when a protected request returns 401 so the UI can reset to login. */
 export const ADMIN_UNAUTHORIZED_EVENT = "jnuits-admin-unauthorized";
@@ -31,6 +32,32 @@ export function clearAdminToken() {
   }
 }
 
+/** Remember that the admin view was left open so a refresh keeps it open. */
+export function setAdminOpen() {
+  try {
+    localStorage.setItem(ADMIN_OPEN_KEY, "1");
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+/** Remove the persisted open state (explicit close, sign-out, or 401). */
+export function clearAdminOpen() {
+  try {
+    localStorage.removeItem(ADMIN_OPEN_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function isAdminOpenPersisted() {
+  try {
+    return localStorage.getItem(ADMIN_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Axios instance scoped to the admin API with bearer-token injection. */
 const adminHttp = axios.create({
   baseURL: `${API_BASE_URL}/admin`,
@@ -55,6 +82,7 @@ adminHttp.interceptors.response.use(
     // usable. Clear it and let the dashboard reset to the login screen.
     if (status === 401 && !isLoginRequest) {
       clearAdminToken();
+      clearAdminOpen();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event(ADMIN_UNAUTHORIZED_EVENT));
       }
