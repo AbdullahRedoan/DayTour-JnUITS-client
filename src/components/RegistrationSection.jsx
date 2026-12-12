@@ -971,7 +971,7 @@ export default function RegistrationSection() {
                     id="batch"
                     label="Batch"
                     required
-                    placeholder="e.g. 2022"
+                    placeholder="e.g. 19, 18"
                     autoComplete="off"
                     value={form.batch}
                     onChange={handleChange}
@@ -1016,7 +1016,7 @@ export default function RegistrationSection() {
                     id="studentId"
                     label="Student ID"
                     required
-                    placeholder="e.g. 2021XXXXXX"
+                    placeholder="e.g. B2021XXXXXX"
                     autoComplete="off"
                     autoCapitalize="characters"
                     value={form.studentId}

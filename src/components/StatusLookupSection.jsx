@@ -313,7 +313,7 @@ export default function StatusLookupSection() {
                 type="text"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="e.g. 202112345"
+                placeholder="e.g. B202112345"
                 value={studentId}
                 onChange={handleFieldChange("studentId")}
                 disabled={isLoading}

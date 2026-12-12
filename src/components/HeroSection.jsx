@@ -43,7 +43,7 @@ const DESTINATIONS = [
 const INFO_PILLS = [
   { icon: CalendarDays, label: "18 December 2026" },
   { icon: Ticket, label: "Fee: 350 BDT" },
-  { icon: Clock, label: "Deadline: 15 Dec 2026" },
+  { icon: Clock, label: "Deadline: 18 Dec 2026" },
 ];
 
 function scrollToSection(id) {
@@ -51,7 +51,6 @@ function scrollToSection(id) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/** Single collage photo frame with a clean bottom nameplate. */
 function DestinationCard({ spot }) {
   const [imgSrc, setImgSrc] = useState(spot.src);
   const [failed, setFailed] = useState(false);
