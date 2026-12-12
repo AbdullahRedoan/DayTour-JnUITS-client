@@ -239,6 +239,7 @@ function downloadCsv(registrations) {
     "Batch",
     "Department",
     "Designation",
+    "JnUITS ID",
     "T-shirt Size",
     "T-shirt Sleeve",
     "Payment Method",
@@ -258,6 +259,7 @@ function downloadCsv(registrations) {
     item.batch,
     item.department,
     item.designation,
+    item.jnuitsId ?? "",
     item.tShirtSize,
     item.tShirtSleeve ?? "Half Sleeve",
     item.paymentMethod,
@@ -950,7 +952,7 @@ function DashboardView({ admin, onSignOut, onClose }) {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search Student ID, name, transaction ID, phone"
+            placeholder="Search Student ID, JnUITS ID, name, transaction ID, phone"
             aria-label="Search registrations"
             className={`${SURFACE_INPUT_CLASS} pl-10`}
           />
@@ -1079,6 +1081,10 @@ function DashboardView({ admin, onSignOut, onClose }) {
                   </p>
                   <p className="mt-0.5 font-ui text-xs font-medium text-[var(--accent-strong)]">
                     {registration.studentId}
+                  </p>
+                  <p className="mt-0.5 break-all font-ui text-[11px] text-[var(--text-muted)]">
+                    <span className="text-[var(--text-soft)]">JnUITS ID: </span>
+                    {registration.jnuitsId || "—"}
                   </p>
                   <p className="mt-0.5 break-all font-ui text-[11px] text-[var(--text-soft)]">
                     {registration.email}
@@ -1230,6 +1236,22 @@ function DashboardView({ admin, onSignOut, onClose }) {
                 </dt>
                 <dd className="mt-0.5 break-words font-ui text-xs text-[var(--text)]">
                   {registration.department}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-soft)]">
+                  JnUITS ID
+                </dt>
+                <dd className="mt-0.5 break-all font-ui text-xs text-[var(--text)]">
+                  {registration.jnuitsId || "—"}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="font-ui text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-soft)]">
+                  Designation
+                </dt>
+                <dd className="mt-0.5 break-words font-ui text-xs text-[var(--text)]">
+                  {registration.designation}
                 </dd>
               </div>
               <div className="min-w-0">

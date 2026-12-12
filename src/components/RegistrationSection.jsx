@@ -89,6 +89,7 @@ const STEP_LABELS = [
 const EMPTY_FORM = {
   fullName: "",
   designation: "",
+  jnuitsId: "",
   batch: "",
   department: "",
   studentId: "",
@@ -122,6 +123,11 @@ function normalizeStudentId(value) {
   return value.replace(/\s+/g, "").toUpperCase();
 }
 
+/** Remove spaces and standardize casing before sending the JnUITS ID. */
+function normalizeJnuitsId(value) {
+  return value.replace(/\s+/g, "").toUpperCase();
+}
+
 /** Accept common Bangladeshi input styles and normalize to 11 digits. */
 function normalizePhone(value) {
   let digits = value.replace(/\D/g, "");
@@ -152,6 +158,10 @@ function validateStepOne(form) {
 
   if (!form.designation) {
     errors.designation = "Select your designation in JnUITS.";
+  }
+
+  if (!normalizeJnuitsId(form.jnuitsId)) {
+    errors.jnuitsId = "JnUITS ID is required.";
   }
 
   if (!form.batch.trim()) errors.batch = "Batch is required.";
@@ -504,6 +514,7 @@ export default function RegistrationSection() {
     setForm((previous) => ({
       ...previous,
       fullName: previous.fullName.trim(),
+      jnuitsId: normalizeJnuitsId(previous.jnuitsId),
       batch: previous.batch.trim(),
       studentId: normalizeStudentId(previous.studentId),
       phone: normalizePhone(previous.phone),
@@ -728,6 +739,7 @@ export default function RegistrationSection() {
       const payload = {
         fullName: form.fullName.trim(),
         designation: form.designation,
+        jnuitsId: normalizeJnuitsId(form.jnuitsId),
         batch: form.batch.trim(),
         department: form.department,
         studentId: normalizeStudentId(form.studentId),
@@ -865,6 +877,7 @@ export default function RegistrationSection() {
             <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
               <SummaryItem label="Full name" value={submission.fullName} />
               <SummaryItem label="Designation" value={submission.designation} />
+              <SummaryItem label="JnUITS ID" value={submission.jnuitsId} />
               <SummaryItem label="Batch" value={submission.batch} />
               <SummaryItem label="Department" value={submission.department} />
               <SummaryItem label="Phone" value={submission.phone} />
@@ -931,41 +944,61 @@ export default function RegistrationSection() {
                     error={errors.fullName}
                   />
 
-                  <Field
-                    id="designation"
-                    label="Designation in JnUITS"
-                    required
-                    error={errors.designation}
-                  >
-                    <div className="relative">
-                      <select
-                        id="designation"
-                        name="designation"
-                        required
-                        value={form.designation}
-                        onChange={handleChange}
-                        aria-invalid={errors.designation ? "true" : undefined}
-                        aria-describedby={
-                          errors.designation
-                            ? "designation-error"
-                            : undefined
-                        }
-                        className={`${controlClass(Boolean(errors.designation))} appearance-none pr-10`}
-                      >
-                        <option value="">Select designation</option>
-                        {DESIGNATIONS.map((designation) => (
-                          <option key={designation} value={designation}>
-                            {designation}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        size={16}
-                        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-soft)]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </Field>
+                  <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2">
+                    <Field
+                      id="designation"
+                      label="Designation in JnUITS"
+                      required
+                      error={errors.designation}
+                    >
+                      <div className="relative">
+                        <select
+                          id="designation"
+                          name="designation"
+                          required
+                          value={form.designation}
+                          onChange={handleChange}
+                          aria-invalid={errors.designation ? "true" : undefined}
+                          aria-describedby={
+                            errors.designation
+                              ? "designation-error"
+                              : undefined
+                          }
+                          className={`${controlClass(Boolean(errors.designation))} appearance-none pr-10`}
+                        >
+                          <option value="">Select designation</option>
+                          {DESIGNATIONS.map((designation) => (
+                            <option key={designation} value={designation}>
+                              {designation}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          size={16}
+                          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-soft)]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </Field>
+
+                    <TextField
+                      id="jnuitsId"
+                      label="JnUITS ID"
+                      required
+                      placeholder="JNUITS-2026123"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      value={form.jnuitsId}
+                      onChange={handleChange}
+                      onBlur={() =>
+                        setForm((previous) => ({
+                          ...previous,
+                          jnuitsId: normalizeJnuitsId(previous.jnuitsId),
+                        }))
+                      }
+                      error={errors.jnuitsId}
+                    />
+                  </div>
 
                   <TextField
                     id="batch"
